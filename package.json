@@ -1,6 +1,6 @@
 {
   "name": "manzhi",
-  "version": "1.12.1",
+  "version": "1.13.0",
   "description": "漫纸 Manzhi · 无线画布笔记（桌面版）",
   "main": "main.js",
   "author": "Manzhi",
@@ -40,6 +40,7 @@
       "native-v110.cjs",
       "native-v111.cjs",
       "agent-v112.cjs",
+      "agent-v113.cjs",
       "mcp/**/*",
       "pin-preload.cjs",
       "native/**/*"

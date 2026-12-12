@@ -1,6 +1,8 @@
 # 依赖与构建产物
 node_modules/
 dist-dir*/
+dist/
+dist-v113/
 build/
 out/
 release/

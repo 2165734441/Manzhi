@@ -402,7 +402,8 @@ app.whenReady().then(() => {
   /* v1.11：本地 MCP 服务端（Streamable HTTP，127.0.0.1:3939），复用 stdio 版的工具实现 */
   require('./native-v111.cjs')({app,ipcMain,ensureDir,getWindow:()=>win});
   /* v1.12：应用内 AI 助手（API 模型 + 本地 MCP 工具），必须在 MCP 服务之后初始化 */
-  require('./agent-v112.cjs')({app,ipcMain,getWindow:()=>win});
+  /* v1.13：多模型、外部 MCP、技能与附件，沿用同一套通道 */
+  require('./agent-v113.cjs')({app,ipcMain,getWindow:()=>win});
 });
 
 // 有托盘时窗口全关也不退出（后台常驻）；托盘不可用时才退出

@@ -58,6 +58,18 @@ contextBridge.exposeInMainWorld('mz', {
   agentAbort: () => ipcRenderer.invoke('mz112:abort'),
   onAgentEvent: (callback) => ipcRenderer.on('mz112:agent-event', (_e, value) => callback(value)),
 
+  /* v1.13：模型档案 / 技能 / 外部 MCP */
+  agentModelSave: (payload) => ipcRenderer.invoke('mz113:model-save', payload),
+  agentModelUse: (payload) => ipcRenderer.invoke('mz113:model-use', payload),
+  agentModelDelete: (payload) => ipcRenderer.invoke('mz113:model-delete', payload),
+  agentModelCatalog: (payload) => ipcRenderer.invoke('mz113:model-catalog', payload),
+  agentSkills: () => ipcRenderer.invoke('mz113:skills-list'),
+  agentSkillSave: (payload) => ipcRenderer.invoke('mz113:skills-save', payload),
+  agentSkillDelete: (payload) => ipcRenderer.invoke('mz113:skills-delete', payload),
+  agentMcpList: () => ipcRenderer.invoke('mz113:mcp-list'),
+  agentMcpSave: (payload) => ipcRenderer.invoke('mz113:mcp-save', payload),
+  agentMcpTest: (payload) => ipcRenderer.invoke('mz113:mcp-test', payload),
+
   /* 托盘 / 退出 */
   setTray: (on) => ipcRenderer.send('mz:set-tray', on),
   quit: () => ipcRenderer.send('mz:quit')
