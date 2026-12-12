@@ -1,0 +1,58 @@
+{
+  "name": "manzhi",
+  "version": "1.12.1",
+  "description": "漫纸 Manzhi · 无线画布笔记（桌面版）",
+  "main": "main.js",
+  "author": "Manzhi",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^45.6.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "afterPack": "build/after-pack.cjs",
+    "asarUnpack": [
+      "mcp/**/*"
+    ],
+    "extraResources": [
+      "build/node.exe"
+    ],
+    "appId": "com.manzhi.notes",
+    "productName": "漫纸Manzhi",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "build/icon.ico",
+      "build/icon.png",
+      "package.json",
+      "vendor/**/*",
+      "native-v15.cjs",
+      "native-v17.cjs",
+      "native-v18.cjs",
+      "native-v110.cjs",
+      "native-v111.cjs",
+      "agent-v112.cjs",
+      "mcp/**/*",
+      "pin-preload.cjs",
+      "native/**/*"
+    ],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false,
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "漫纸Manzhi-v${version}.${ext}",
+      "requestExecutionLevel": "user"
+    }
+  }
+}
+

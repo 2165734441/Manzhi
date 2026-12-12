@@ -1,0 +1,19 @@
+(async()=>{
+ const out=[],ok=(name,value)=>out.push((value?'PASS ':'FAIL ')+name),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ try{
+  settings().autoBackup=false;ensureCanvas('边界验证');const canvas=cur;const n=addNode('note',100,100);n.title='窗口隔离';n.content='原始正文';pushHist();renderAll();setSel(n.id);openLongEditor15(n.id);
+  $('#longSplit15').focus();window.dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',bubbles:true,cancelable:true}));ok('长文窗口按钮聚焦时 Del 不删除画布节点',!!getNode(n.id));
+  const body=$('.mz-doc-body',longEditor15);body.focus();const bold=n.bold;window.dispatchEvent(new KeyboardEvent('keydown',{key:'b',ctrlKey:true,bubbles:true,cancelable:true}));ok('长文 Ctrl+B 不改变底层节点整体字重',n.bold===bold);
+  body.textContent='快速保存的正文';body.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}));closeLongEditor15();undo();ok('长文编辑立刻关闭仍可撤销',getNode(n.id).content==='原始正文',getNode(n.id).content);redo();ok('长文编辑立刻关闭可重做',getNode(n.id).content==='快速保存的正文');
+  const other={id:uid(),name:'跨画布长文',nodes:[mk('note',0,0,{title:'远处笔记',content:'远处原文'})],links:[],ink:[],created:Date.now(),updated:Date.now()};store.canvases.push(other);const remote=other.nodes[0];openLongEditor15(remote.id);const rbody=$('.mz-doc-body',longEditor15);rbody.focus();rbody.textContent='远处更新';rbody.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText'}));closeLongEditor15();openCanvas(other.id);undo();ok('非当前画布长文快速关闭也能撤销',getNode(remote.id).content==='远处原文');redo();ok('非当前画布长文快速关闭也能重做',getNode(remote.id).content==='远处更新');
+  const child=addNode('note',400,100);addLink(remote.id,child.id);cur.inkTop=false;cur.inkVisible=true;cur.mindmap={enabled:true,layout:'tb',rootId:remote.id};saveVersion('导图快照');const version=cur.versions[0];cur.inkTop=true;cur.inkVisible=false;cur.mindmap={enabled:false};openHist();$('#histList [data-restore="'+version.id+'"]').click();ok('版本回退恢复导图与手绘显示设置',cur.mindmap.enabled&&cur.mindmap.layout==='tb'&&!cur.inkTop&&cur.inkVisible);
+  setSel(remote.id);const branch=addBranch15();await wait(20);document.activeElement?.blur();const link=cur.links.find(l=>l.to===branch.id);ok('纵向导图新分支使用上下端口',link.fs==='b'&&link.ts==='t');
+  setSel(branch.id);openTaskCenter15();$('#taskFilter15').focus();window.dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',bubbles:true,cancelable:true}));ok('任务弹窗不会删除底层节点',!!getNode(branch.id));$('#mTasks15').remove();
+  const todo=addNode('todo',200,500);todo.items=[{id:uid(),t:'定期任务',d:false,due:'2031-01-01T10:00:00.000Z',priority:'high',repeat:{unit:'week',interval:1}},{id:uid(),t:'已完成任务',d:true}];setSel(todo.id);renderInsp();const taskId=todo.items[0].id;$('#iItems').value='改名后的任务\n已完成任务';$('#iItems').dispatchEvent(new Event('change'));ok('属性栏改任务文字保留日期和重复规则',todo.items[0].id===taskId&&todo.items[0].due&&todo.items[0].repeat.unit==='week');renderInsp();$('#iItems').value='新插入任务\n已完成任务\n改名后的任务';$('#iItems').dispatchEvent(new Event('change'));ok('属性栏插入与排序不会错配已有任务设置',todo.items[2].id===taskId&&todo.items[1].d&&!todo.items[0].due);
+  openLayout15();ok('导图预览没有溢出窗口',$('#mLayout15 .modal').getBoundingClientRect().right<=innerWidth);$('#mLayout15').remove();
+  // Exercise the real preload/native restore bridge with a legacy fixture, isolated to this test vault.
+  const restoredData={canvases:[{id:uid(),name:'恢复后的画布',nodes:[],links:[],ink:[]}],settings:{autoBackup:false}};const file=new File([JSON.stringify(restoredData)],'旧备份.json',{type:'application/json'});await importBackup(file);
+  ok('恢复入口先显示预览并保留原画布',!!$('#mRestore15')&&store.canvases.some(c=>c.id===other.id));$('#confirmRestore15').click();for(let i=0;i<100&&$('#mRestore15');i++)await wait(20);
+  ok('真实恢复完成后切换到新资料',!$('#mRestore15')&&store.canvases[0].name==='恢复后的画布');ok('恢复清空旧撤销记录和选中状态',hist.length===0&&selSet.size===0&&cur===null);ok('恢复后的存档没有被旧定时保存覆盖',MZ.load().data.canvases[0].name==='恢复后的画布');
+ }catch(error){out.push('FAIL '+error.stack)}return out.join('\n');
+})()

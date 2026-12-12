@@ -1,0 +1,36 @@
+/* v1.9 增量样式：左键平移 / 中键绕指针旋转画布 */
+.grid19{position:absolute;left:0;top:0;pointer-events:none;z-index:0;transform-origin:50% 50%;background-repeat:repeat;will-change:transform}
+body.mz19-rotating,body.mz19-rotating *{cursor:none!important;user-select:none!important;-webkit-user-select:none!important}
+body.mz19-rotating .node,body.mz19-rotating .node *,body.mz19-rotating .wire-del18,body.mz19-rotating .wire-lbl{pointer-events:none!important;transition:none!important}
+.rot-hint19{position:absolute;z-index:14;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translate(-50%,0);color:var(--text);font-size:12px;line-height:1.4;white-space:nowrap}
+.rot-hint19 .ring{width:34px;height:34px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 75%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 12%,transparent);display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.rot-hint19 .ring::after{content:"";width:2px;height:12px;background:var(--accent);border-radius:2px;transform:translateY(-8px);box-shadow:0 16px 0 color-mix(in srgb,var(--accent) 55%,transparent)}
+.rot-hint19 .txt{padding:5px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);box-shadow:var(--shadow);font-weight:600}
+.rot-hint19 .txt small{font-weight:400;color:var(--text3);margin-left:6px}
+.rot-dot19{position:absolute;z-index:15;width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 14%,transparent);transform:translate(-50%,-50%);pointer-events:none}
+.rot19p{display:none}
+.rot19p.on{display:flex}
+.rot19p button{min-width:58px;font-variant-numeric:tabular-nums}
+.rot19p button:hover{color:var(--accent)}
+.pan-hint18 .line18{white-space:nowrap}
+/* v1.9.1 小地图：参考 LibTV 的常驻定位地图，节点缩略、白色视口、拖动定位 */
+.mini{width:204px;height:156px;display:flex;flex-direction:column;padding:0;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid color-mix(in srgb,var(--line) 78%,transparent);border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.3);overflow:hidden;z-index:9;backdrop-filter:blur(16px) saturate(1.12);transition:width .16s ease,height .16s ease,border-radius .16s ease}
+.mini-h{height:28px;flex:0 0 28px;display:flex;align-items:center;gap:6px;padding:0 5px 0 9px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 62%,transparent),transparent);user-select:none}
+.mini-title{display:flex;align-items:center;gap:6px;min-width:0;font-size:10.5px;letter-spacing:.3px;color:var(--text3);cursor:default}
+.mini-title .ic{width:13px;height:13px;color:var(--accent);opacity:.86;flex:0 0 auto}
+.mini-actions{margin-left:auto;display:flex;align-items:center;gap:1px}
+.mini-h button{width:22px;height:22px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--text3);cursor:pointer;padding:0}
+.mini-h button:hover{background:var(--panel2);color:var(--text)}
+.mini-h button .ic{width:13px;height:13px}
+.mini-body{position:relative;flex:1;min-height:0;overflow:hidden;background:color-mix(in srgb,var(--bg) 35%,transparent)}
+.mini-body canvas{width:100%;height:100%;display:block;cursor:grab}
+.mini-body canvas.grabbing{cursor:grabbing}
+.mini.folded{width:118px;height:30px;border-radius:10px}
+.mini.folded .mini-body{display:none}
+.mini.folded .mini-h{height:30px;border-bottom:0;background:transparent}
+.mini.folded .mini-title{color:var(--text2)}
+.mini.folded #miniFit19{display:none}
+.mini.folded #miniFold19 .ic{transform:rotate(180deg)}
+.mini.folded #miniFold19{color:var(--text2)}
+@media (max-width:760px){.mini{width:164px;height:136px}.mini-h{height:26px;flex-basis:26px}.mini.folded{width:104px;height:28px}}
+

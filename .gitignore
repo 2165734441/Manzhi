@@ -1,0 +1,20 @@
+# 依赖与构建产物
+node_modules/
+dist-dir*/
+build/
+out/
+release/
+
+# 本地运行数据与测试实例
+_run-agent/
+_run-pkg*/
+data/
+agent-config.json
+mcp-token.json
+mcp-http.json
+
+# 日志与系统文件
+*.log
+debug.log
+Thumbs.db
+.DS_Store
