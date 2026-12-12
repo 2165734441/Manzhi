@@ -56,7 +56,7 @@
 .a112-in textarea{width:100%;min-height:52px;max-height:140px;resize:none;padding:8px 9px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font-size:12.5px;line-height:1.55;outline:none}
 .a112-in textarea:focus{border-color:var(--accent)}
 .a112-inb{display:flex;align-items:center;gap:7px;margin-top:7px}
-.a112-hint{flex:1;color:var(--text3);font-size:10.5px}
+.a112-hint{flex:1;min-width:0;color:var(--text3);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .a112-stop{color:var(--rose);border-color:rgba(251,113,133,.5)}
 
 /* 设置 / 工具弹窗 */

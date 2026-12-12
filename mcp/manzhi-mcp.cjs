@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
-const SERVER_VERSION = '1.13.0';
+const SERVER_VERSION = '1.13.1';
 
 const TYPES = {
   text: { name: '文字', color: '#94A3B8', w: 240, h: 70 },
@@ -344,4 +344,5 @@ if (require.main === module) {
   process.stdin.on('end', () => process.exit(0));
   process.stderr.write('漫纸 MCP 服务已启动，数据文件夹：' + resolveDataDir() + '\n');
 }
+
 

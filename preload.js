@@ -69,6 +69,8 @@ contextBridge.exposeInMainWorld('mz', {
   agentMcpList: () => ipcRenderer.invoke('mz113:mcp-list'),
   agentMcpSave: (payload) => ipcRenderer.invoke('mz113:mcp-save', payload),
   agentMcpTest: (payload) => ipcRenderer.invoke('mz113:mcp-test', payload),
+  agentMcpExport: (payload) => ipcRenderer.invoke('mz113:mcp-export', payload),
+  agentMcpCopy: () => ipcRenderer.invoke('mz113:mcp-copy'),
 
   /* 托盘 / 退出 */
   setTray: (on) => ipcRenderer.send('mz:set-tray', on),

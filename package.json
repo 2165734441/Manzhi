@@ -1,6 +1,6 @@
 {
   "name": "manzhi",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "漫纸 Manzhi · 无线画布笔记（桌面版）",
   "main": "main.js",
   "author": "Manzhi",
@@ -56,4 +56,5 @@
     }
   }
 }
+
 

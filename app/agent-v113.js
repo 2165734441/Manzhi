@@ -3,7 +3,7 @@
    命名空间沿用 MZ112，保证既有的自动化脚本与入口不变。 */
 'use strict';
 const MZ112 = {
-  version: '1.13.0',
+  version: '1.13.1',
   open: false,
   busy: false,
   turns: [],
@@ -57,7 +57,6 @@ a112.setAttribute('aria-hidden', 'true');
 a112.innerHTML = '<header class="a112-h">'
   + '<span class="a112-spark">' + A112_ICON + '</span>'
   + '<b>AI 助手</b>'
-  + '<button class="a112-model" id="a112Model" title="选择模型">选择模型</button>'
   + '<span class="grow"></span>'
   + '<button class="a112-ib" id="a113McpBtn" title="接入外部 MCP 服务器">MCP</button>'
   + '<button class="a112-ib" id="a113SkillsBtn" title="创建与运行技能">技能</button>'
@@ -75,8 +74,9 @@ a112.innerHTML = '<header class="a112-h">'
   + '</div>'
   + '<input type="file" id="a113File" multiple hidden accept="image/*,.txt,.md,.json,.csv,.log,.pdf,.html,.js,.ts,.py,.css,.xml,.yaml,.yml">'
   + '<div class="a112-inb">'
-  + '<span class="a112-hint">Enter 发送 · Shift+Enter 换行 · 可拖入附件</span>'
+  + '<span class="a112-hint">Enter 发送 · Shift+Enter 换行</span>'
   + '<button class="btn sm a112-stop" id="a112StopBtn" hidden>停止</button>'
+  + '<button class="a113-modelbtn" id="a112Model" title="切换模型"><span class="ai113-dot" id="a113ModelDot"></span><span class="ai113-name" id="a113ModelName">选择模型</span><span class="ai113-chev">▾</span></button>'
   + '<button class="btn primary sm" id="a112SendBtn">发送</button>'
   + '</div></div>';
 document.body.appendChild(a112);
@@ -103,13 +103,7 @@ try {
   }
 } catch (error) { /* 忽略 */ }
 
-/* ================= 右下角模型选择器 ================= */
-const a113Dock = document.createElement('div');
-a113Dock.className = 'ai113-dock';
-a113Dock.id = 'aiDock113';
-a113Dock.innerHTML = '<span class="ai113-dot" id="aiDockDot"></span><span class="ai113-name" id="aiDockName">选择模型</span><span class="ai113-chev">▾</span>';
-document.body.appendChild(a113Dock);
-
+/* ================= 输入区模型选择器 ================= */
 const a113Menu = document.createElement('div');
 a113Menu.className = 'ai113-menu';
 a113Menu.id = 'aiDockMenu113';
@@ -139,29 +133,16 @@ function a113HasKey() {
 }
 
 function a113PlaceDock() {
-  const editor = document.getElementById('editor');
-  const visible = editor && editor.classList.contains('on');
-  a113Dock.style.display = visible && !MZ112.open ? 'flex' : 'none';
-  if (!visible || MZ112.open) { a113CloseMenu(); return; }
-  const mini = document.getElementById('mini19');
-  if (mini && mini.offsetParent !== null) {
-    const r = mini.getBoundingClientRect();
-    a113Dock.style.right = (window.innerWidth - r.right) + 'px';
-    a113Dock.style.bottom = (window.innerHeight - r.top + 8) + 'px';
-  } else {
-    a113Dock.style.right = '18px';
-    a113Dock.style.bottom = '52px';
-  }
+  /* 模型选择已经移到输入区发送按钮左侧，不再维护右下角胶囊。 */
 }
 function a113SyncDockState() {
   const name = a113ModelLabel();
-  const el = document.getElementById('aiDockName');
+  const el = document.getElementById('a113ModelName');
   if (el) el.textContent = name;
-  const dot = document.getElementById('aiDockDot');
+  const dot = document.getElementById('a113ModelDot');
   if (dot) {
     dot.className = 'ai113-dot' + (MZ112.busy ? ' busy' : (a113HasKey() ? ' ok' : ' warn'));
   }
-  a113PlaceDock();
 }
 function a113CloseMenu() {
   a113Menu.hidden = true;
@@ -228,10 +209,6 @@ function a113OpenMenu(anchor, direction) {
   a113PositionMenu(anchor, direction || 'up');
   a113RefreshMcpStatus();
 }
-a113Dock.addEventListener('click', event => {
-  event.stopPropagation();
-  if (a113Menu.hidden) a113OpenMenu(a113Dock, 'up'); else a113CloseMenu();
-});
 a113Menu.addEventListener('click', event => event.stopPropagation());
 document.addEventListener('mousedown', event => {
   if (a113Menu.hidden) return;
@@ -319,8 +296,6 @@ function a112Render() {
       + error
       + '</div></div>';
   }).join('');
-  const model = document.getElementById('a112Model');
-  if (model) model.textContent = a113HasKey() ? a113ModelLabel() : '未配置模型';
   a113SyncDockState();
 }
 function a112Scroll() {
@@ -364,7 +339,7 @@ async function openAgent112() {
   a112Render();
   a113PlaceDock();
   setTimeout(() => { const input = document.getElementById('a112Input'); if (input) input.focus(); }, 60);
-  if (MZ112.config && !a113HasKey()) setTimeout(() => toast('先在「设置」或右下角模型选择器里填模型 API Key'), 240);
+  if (MZ112.config && !a113HasKey()) setTimeout(() => toast('先在「设置」或输入区的模型按钮里填模型 API Key'), 240);
 }
 function closeAgent112() {
   MZ112.open = false;
@@ -585,7 +560,7 @@ async function openAgentSettings112() {
   MZ112.config = cfg;
   let editingId = cfg.activeModelId || '';
   const presets = a112PresetList().map(([label, base, model], index) => '<button class="btn sm" data-a112-preset="' + index + '">' + label + '</button>').join('');
-  const body = '<p class="m-sub">模型档案会保存在本机。至少填一个，之后可以在右下角的模型选择器里随时切换。</p>'
+  const body = '<p class="m-sub">模型档案会保存在本机。至少填一个，之后可以在输入区发送按钮左侧随时切换。</p>'
     + '<div class="sec">模型库</div><div class="a113-models" id="a113Models"></div>'
     + '<button class="btn sm a113-newmodel" id="a113NewModel">＋ 新增模型</button>'
     + '<div class="sec">当前模型</div><div class="a112-presets">' + presets + '</div>'
@@ -831,10 +806,15 @@ async function openAgentMcp112() {
   try { data = await MZ.agentMcpList(); } catch (error) { data = null; }
   let servers = (data && data.servers) || [];
   const local = (data && data.local) || {};
-  const body = '<p class="m-sub">漫纸自己的 21 个工具始终可用。这里可以再接任意 Streamable HTTP MCP 服务器，它的工具会和本地工具一起交给模型。</p>'
+  const body = '<p class="m-sub">把下面的接入包发给 Agent，Agent 在同一台电脑上会自动连上漫纸；也可以让漫纸反过来调用外部 MCP。</p>'
+    + '<div class="a113-agentpack">'
+    + '<div class="a113-agentpack-h"><b>给 Agent 的 MCP 接入包</b><span>含本机 MCP 地址和访问 token。导出或复制后直接发给支持 HTTP MCP 的 Agent；Agent 需与本软件在同一台电脑运行。</span></div>'
+    + '<div class="a113-agentpack-actions"><button class="btn primary sm" id="a113McpExport">导出接入包</button><button class="btn sm" id="a113McpCopy">复制配置</button></div>'
+    + '<div class="a112-test" id="a113McpExportOut"></div>'
+    + '</div>'
     + '<div class="sec">本机 MCP</div>'
     + '<div class="a113-mcp-local"><b>漫纸本机</b><span>' + a112Esc(local.url || local.error || '未就绪') + '</span></div>'
-    + '<div class="sec">外部 MCP 服务器</div><div class="a113-mcp-list" id="a113McpList"></div>'
+    + '<div class="sec">外部 MCP 服务器（可选）</div><div class="a113-mcp-list" id="a113McpList"></div>'
     + '<div class="a113-mcp-add">'
     + '<div class="field"><label>名称</label><input class="input" id="a113McpLabel" placeholder="例如：搜索服务"></div>'
     + '<div class="field"><label>MCP 地址（Streamable HTTP）</label><input class="input" id="a113McpUrl" placeholder="https://example.com/mcp"></div>'
@@ -887,6 +867,25 @@ async function openAgentMcp112() {
     document.getElementById('a113McpUrl').value = '';
     document.getElementById('a113McpToken').value = '';
     renderList();
+  };
+  document.getElementById('a113McpExport').onclick = async () => {
+    const out = document.getElementById('a113McpExportOut');
+    out.className = 'a112-test';
+    out.textContent = '正在生成接入包…';
+    const result = await MZ.agentMcpExport();
+    if (result && result.canceled) { out.textContent = ''; return; }
+    out.className = 'a112-test ' + (result && result.ok ? 'ok' : 'err');
+    out.textContent = result && result.ok
+      ? '已导出 · 把这个 JSON 文件发给 Agent：' + result.filePath
+      : '导出失败：' + ((result && result.error) || '未知错误');
+  };
+  document.getElementById('a113McpCopy').onclick = async () => {
+    const out = document.getElementById('a113McpExportOut');
+    const result = await MZ.agentMcpCopy();
+    out.className = 'a112-test ' + (result && result.ok ? 'ok' : 'err');
+    out.textContent = result && result.ok
+      ? '配置已复制，可直接粘贴给 Agent。地址：' + result.url
+      : '复制失败：' + ((result && result.error) || '未知错误');
   };
   document.getElementById('a113McpSaveBtn').onclick = async () => {
     const payload = { servers: servers.map(server => ({ id: server.id.startsWith('new-') ? undefined : server.id, label: server.label, url: server.url, token: server.token, enabled: server.enabled !== false })) };
@@ -957,8 +956,8 @@ document.getElementById('a112CloseBtn').addEventListener('click', closeAgent112)
 document.getElementById('a112SetBtn').addEventListener('click', openAgentSettings112);
 document.getElementById('a112Model').addEventListener('click', event => {
   event.stopPropagation();
-  if (MZ112.menuAnchor) { a113CloseMenu(); return; }
-  a113OpenMenu(event.currentTarget, 'down');
+  if (!a113Menu.hidden) { a113CloseMenu(); return; }
+  a113OpenMenu(event.currentTarget, 'up');
 });
 document.getElementById('a113McpBtn').addEventListener('click', openAgentMcp112);
 document.getElementById('a113SkillsBtn').addEventListener('click', openAgentSkills112);
@@ -1024,3 +1023,4 @@ MZ112.state = () => ({
   last: MZ112.turns[MZ112.turns.length - 1] || null
 });
 try { Object.defineProperty(window, 'MZ112', { value: MZ112, configurable: true }); } catch (error) { window.MZ112 = MZ112; }
+

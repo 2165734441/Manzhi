@@ -2,7 +2,7 @@
  * v1.13 主进程：应用内 AI 助手升级
  *
  * 在 v1.12（API 模型 + 本地 MCP）基础上增加：
- * - 多模型档案：保存多个 Base URL / 模型 / Key，随时切换（右下角模型选择器）
+ * - 多模型档案：保存多个 Base URL / 模型 / Key，随时切换（输入区发送按钮左侧）
  * - 外部 MCP 服务器：可接入任意 Streamable HTTP MCP，工具与本地 21 个工具合并给模型
  * - 技能：模型可用 agent_skill_create 自己写技能，用 agent_skill_run 读取步骤后执行
  * - 附件：图片按 OpenAI vision 内容发送；文本 / PDF 抽取后的文字并入用户消息
@@ -50,7 +50,7 @@ const mask = (value) => {
 };
 
 module.exports = function ({ app, ipcMain, getWindow }) {
-  const { net } = require('electron');
+  const { net, dialog, clipboard, BrowserWindow } = require('electron');
   const doFetch = net && typeof net.fetch === 'function' ? net.fetch.bind(net) : fetch;
 
   const configFile = path.join(app.getPath('userData'), 'agent-config.json');
@@ -639,7 +639,7 @@ module.exports = function ({ app, ipcMain, getWindow }) {
     try {
       if (!text && !attachments.length) throw new Error('消息不能为空');
       const config = readConfig();
-      if (!config.apiKey) throw new Error('还没有配置模型 API Key：点右下角模型选择器 → 管理模型，填 Base URL、模型名和 Key。');
+      if (!config.apiKey) throw new Error('还没有配置模型 API Key：点输入区发送按钮左侧的模型按钮 → 管理模型，填 Base URL、模型名和 Key。');
       emit({ type: 'status', text: '连接 MCP…' });
       const toolset = await buildToolset(config, timeout(15000), emit);
       const openaiTools = toOpenAITools(toolset.tools);
@@ -831,6 +831,17 @@ module.exports = function ({ app, ipcMain, getWindow }) {
   function publicServers(config) {
     return (config.mcpServers || []).map(publicServer);
   }
+  function buildAgentPackage(info) {
+    return {
+      mcpServers: {
+        manzhi: {
+          type: 'http',
+          url: info.url,
+          headers: { Authorization: 'Bearer ' + info.token }
+        }
+      }
+    };
+  }
   ipcMain.handle('mz113:mcp-list', async () => {
     const config = readConfig();
     let local = null;
@@ -839,6 +850,41 @@ module.exports = function ({ app, ipcMain, getWindow }) {
       local = { url: info.url, hasToken: !!info.token, tokenMasked: mask(info.token) };
     } catch (error) { local = { error: String(error && error.message || error) }; }
     return { ok: true, servers: publicServers(config), local };
+  });
+  ipcMain.handle('mz113:mcp-copy', async () => {
+    try {
+      const info = await waitMcpInfo(5000);
+      const json = JSON.stringify(buildAgentPackage(info), null, 2);
+      clipboard.writeText(json);
+      return { ok: true, chars: json.length, url: info.url };
+    } catch (error) {
+      return { ok: false, error: String(error && error.message || error) };
+    }
+  });
+  ipcMain.handle('mz113:mcp-export', async (event, payload) => {
+    try {
+      const info = await waitMcpInfo(5000);
+      const json = JSON.stringify(buildAgentPackage(info), null, 2);
+      const body = payload && typeof payload === 'object' ? payload : {};
+      let filePath = String(body.filePath || '').trim();
+      if (!filePath) {
+        const win = BrowserWindow.fromWebContents(event.sender);
+        const defaultPath = path.join(app.getPath('documents'), '漫纸MCP接入包.json');
+        const options = {
+          title: '导出给 Agent 的 MCP 接入包',
+          defaultPath,
+          filters: [{ name: 'MCP 接入包', extensions: ['json'] }]
+        };
+        const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options);
+        if (result.canceled || !result.filePath) return { ok: true, canceled: true };
+        filePath = result.filePath;
+      }
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      fs.writeFileSync(filePath, json, 'utf8');
+      return { ok: true, filePath, bytes: Buffer.byteLength(json), url: info.url };
+    } catch (error) {
+      return { ok: false, error: String(error && error.message || error) };
+    }
   });
   ipcMain.handle('mz113:mcp-save', async (_event, payload) => {
     const config = readConfig();
